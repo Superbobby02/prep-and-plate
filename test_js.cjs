@@ -1,0 +1,15 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');let src=fs.readFileSync(__dirname+'/app.js','utf8');src=src.replace(/\}\)\(\);\s*$/,'globalThis.__test={parseQuantity,scaleText,grocery,db};})();');
+let root={innerHTML:'',addEventListener(){}},nav={innerHTML:'',addEventListener(){}};
+let ctx={document:{getElementById(id){return id==='app'?root:nav}},localStorage:{getItem(){return null},setItem(){}},navigator:{},console,URL,Math,Date,Number,Set,Map};vm.createContext(ctx);vm.runInContext(src,ctx);
+let {parseQuantity,scaleText,grocery,db}=ctx.__test;
+assert.equal(parseQuantity('1 1/2 cups cream').number,1.5);
+assert.equal(parseQuantity('1½ cups cream').number,1.5);
+assert.equal(parseQuantity('1-1/2 cups cream').number,1.5);
+assert.equal(parseQuantity('1/2 cup cream').number,.5);
+assert.equal(scaleText('1 1/2 cups cream',1.5),'2 1/4 cups cream');
+assert.equal(scaleText('1 1/2 cups cream',2),'3 cups cream');
+assert.equal(scaleText('½ cup rice',2),'1 cup rice');
+assert.equal(scaleText('Salt to taste',2),'Salt to taste');
+db.recipes.push({id:'x',name:'Recipe',servings:2,ingredients:[{text:'1 1/2 cups rice',section:'Base'}]});db.plan['Monday|Lunch']='x';db.plan['Tuesday|Lunch']='x';db.extras.push({id:'a',name:'paper towels',amount:'2 rolls'});
+let list=grocery();assert.equal(list[0].label,'3 cups rice');assert.equal(list[1].label,'2 rolls paper towels');
+console.log('JavaScript fraction, scaling, grocery and extra item tests passed');
